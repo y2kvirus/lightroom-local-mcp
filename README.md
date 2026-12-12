@@ -49,7 +49,7 @@ claude mcp add --scope user lightroom -- "C:\path\to\lightroom-local-mcp\.venv\S
 
 | Tool | Does |
 | --- | --- |
-| `find_photos` | Find photos by album, date, flag, stars, edited, camera or score |
+| `find_photos` | Find photos by album, date, flag, stars, edited, camera or Lightroom's quality score |
 | `shoot_days` | List shoots by day |
 | `list_albums` | List albums |
 | `photo_details` | Show one photo's details |
