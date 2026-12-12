@@ -1,8 +1,9 @@
 # lightroom-local-mcp
 
-Lets Claude, or any MCP client, browse the Lightroom library on your Mac or PC. Read only.
+Lets Claude, or any MCP client, browse the Lightroom library on your Mac or Windows PC. Read only.
 
 - Works with Lightroom (the cloud-based app), not Lightroom Classic
+- Runs on Macs with Apple silicon or Intel, and on Windows
 - No Adobe account, API key or internet needed
 - Never changes your photos, flags, ratings or albums
 
@@ -16,7 +17,9 @@ Not affiliated with Adobe.
 
 ## Install
 
-Needs Lightroom and Python 3.11 or later. On a Mac, get Python from [python.org](https://www.python.org/downloads/) or Homebrew; the `python3` that comes with macOS is too old. In the examples below, use the path where you cloned it.
+Needs Lightroom and Python 3.11 or later. On a Mac, get Python from [python.org](https://www.python.org/downloads/) or Homebrew; the `python3` that comes with macOS is too old.
+
+The examples assume you clone it into your home folder. If you put it somewhere else, use that path instead.
 
 ### Mac
 
@@ -27,7 +30,7 @@ python3 -m venv .venv
 .venv/bin/pip install .
 ```
 
-**Claude Desktop:** add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, then quit and reopen Claude.
+**Claude Desktop:** choose Claude > Settings, click Developer, then click Edit Config. Add this to the file, replacing `you` with your user name, then quit and reopen Claude.
 
 ```json
 {
@@ -45,6 +48,8 @@ python3 -m venv .venv
 claude mcp add --scope user lightroom -- ~/lightroom-local-mcp/.venv/bin/lightroom-local-mcp
 ```
 
+If macOS asks whether Claude can access your Pictures folder, allow it: that's where Lightroom keeps its library.
+
 ### Windows
 
 ```
@@ -54,13 +59,13 @@ py -3 -m venv .venv
 .venv\Scripts\pip install .
 ```
 
-**Claude Desktop:** add this to `%APPDATA%\Claude\claude_desktop_config.json`, then restart Claude.
+**Claude Desktop:** open Claude's settings, click Developer, then click Edit Config. Add this to the file, replacing `you` with your user name, then quit and reopen Claude.
 
 ```json
 {
   "mcpServers": {
     "lightroom": {
-      "command": "C:\\path\\to\\lightroom-local-mcp\\.venv\\Scripts\\lightroom-local-mcp.exe"
+      "command": "C:\\Users\\you\\lightroom-local-mcp\\.venv\\Scripts\\lightroom-local-mcp.exe"
     }
   }
 }
@@ -69,7 +74,7 @@ py -3 -m venv .venv
 **Claude Code:**
 
 ```
-claude mcp add --scope user lightroom -- "C:\path\to\lightroom-local-mcp\.venv\Scripts\lightroom-local-mcp.exe"
+claude mcp add --scope user lightroom -- "C:\Users\you\lightroom-local-mcp\.venv\Scripts\lightroom-local-mcp.exe"
 ```
 
 ## Tools
@@ -84,6 +89,15 @@ claude mcp add --scope user lightroom -- "C:\path\to\lightroom-local-mcp\.venv\S
 | `show_photo` | Show previews |
 | `match_export` | Find the Lightroom photo an exported file came from |
 | `library_status` | Check the library can be read |
+
+## Where it looks
+
+The server finds Lightroom's library where Lightroom keeps it:
+
+- Mac: `~/Pictures/Lightroom Library.lrlibrary`
+- Windows: `%LOCALAPPDATA%\Adobe\Lightroom CC\Data`
+
+It reads a private copy of Lightroom's catalog and never changes anything in the library.
 
 ## Settings
 
