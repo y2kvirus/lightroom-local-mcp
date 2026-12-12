@@ -79,6 +79,14 @@ def serial(fn):
     return run
 
 
+def _lightroom_open(sources: dict) -> bool:
+    """Lightroom is open if its catalog's -wal has changes in it, or if the -wal is there and previews.db isn't
+    (Lightroom removes previews.db while it runs). A Mac keeps an empty -wal after Lightroom quits."""
+    wal = sources.get("catalog.mcat", {}).get("-wal")
+    previews = sources.get("previews.db", {}).get("")
+    return bool(wal) and (wal[0] > 0 or previews is None)
+
+
 def _utc(ts: float) -> str:
     return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -204,7 +212,7 @@ class Library:
             "edited": sum(1 for p in imgs if p.edited),
             "lightroom_last_saved": _utc(lr_saved / 1e9) if lr_saved else None,
             "copy_age_seconds": round(snap.age),
-            "lightroom_open": bool(snap.sources.get("catalog.mcat", {}).get("-wal")),
+            "lightroom_open": _lightroom_open(snap.sources),
             "preview_list": self.previews_list(),
             "export_folder": folder,
             "note": {"found": None,

@@ -46,6 +46,8 @@ CI runs on Windows, macOS and Linux. Every test runs against a fake library in t
 
 ## Mac status
 
-Checked on a real Mac with Apple silicon, read only, on a copy: the library location and layout above; the catalog format matches (same version check passes); status, albums, finding photos, shoot days and edit settings all answer. A Mac may hold only some edit settings files locally (Lightroom downloads them as needed), so `edit_settings` says more often that a file "isn't on this computer yet".
+Checked on a real Mac with Apple silicon, read only, on copies: the library location and layout above; the catalog and `previews.db` formats match (same version checks pass); `previews.db` paths are `/Users/<name>/Pictures/Lightroom Library.lrlibrary/<catalog id>/previews/<2 chars>/<name>`; status, albums, finding photos, shoot days, edit settings and previews all answer.
 
-Not yet checked on a real Mac: the paths inside `previews.db` (it's written only after Lightroom quits), the server running under a Mac MCP client, and whether macOS asks for permission the first time that client reads `~/Pictures`.
+Mac differences found: previews come in 320, 640, 1280 and 2048 px, mostly 1280; only some edit settings files are kept locally (Lightroom downloads them as needed), so `edit_settings` says more often that a file "isn't on this computer yet"; after Lightroom quits, an empty `-wal` stays beside the catalog, so "open" also looks at `previews.db`.
+
+Not yet checked on a real Mac: the server running under a Mac MCP client, and whether macOS asks for permission the first time that client reads `~/Pictures`.

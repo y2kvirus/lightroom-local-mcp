@@ -76,3 +76,12 @@ def test_missing_library_says_how_to_point_to_it(tmp_path):
     lib = Library(tmp_path / "nowhere", tmp_path / "home")
     with pytest.raises(library.SnapshotError, match="LRMCP_DATA_DIR"):
         lib.status()
+
+
+def test_empty_change_log_after_quitting_is_not_open(lr, tmp_path):
+    """A Mac leaves an empty -wal beside the catalog after Lightroom quits, and previews.db is back."""
+    (lr.dir / "Managed Catalog.mcat-wal").write_bytes(b"")
+    lib = Library(lr.data, tmp_path / "home2")
+    assert lib.status()["lightroom_open"] is False
+    lr.previews_db.unlink()                          # previews.db gone: Lightroom is running
+    assert lib.status(refresh=True)["lightroom_open"] is True
