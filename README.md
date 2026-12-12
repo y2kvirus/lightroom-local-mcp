@@ -1,6 +1,6 @@
 # lightroom-local-mcp
 
-Lets Claude, or any MCP client, browse the Lightroom library on your PC. Read only.
+Lets Claude, or any MCP client, browse the Lightroom library on your Mac or PC. Read only.
 
 - Works with Lightroom (the cloud-based app), not Lightroom Classic
 - No Adobe account, API key or internet needed
@@ -16,7 +16,36 @@ Not affiliated with Adobe.
 
 ## Install
 
-Needs Windows, Lightroom and Python 3.11 or later.
+Needs Lightroom and Python 3.11 or later. On a Mac, get Python from [python.org](https://www.python.org/downloads/) or Homebrew; the `python3` that comes with macOS is too old. In the examples below, use the path where you cloned it.
+
+### Mac
+
+```
+git clone https://github.com/y2kvirus/lightroom-local-mcp
+cd lightroom-local-mcp
+python3 -m venv .venv
+.venv/bin/pip install .
+```
+
+**Claude Desktop:** add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, then quit and reopen Claude.
+
+```json
+{
+  "mcpServers": {
+    "lightroom": {
+      "command": "/Users/you/lightroom-local-mcp/.venv/bin/lightroom-local-mcp"
+    }
+  }
+}
+```
+
+**Claude Code:**
+
+```
+claude mcp add --scope user lightroom -- ~/lightroom-local-mcp/.venv/bin/lightroom-local-mcp
+```
+
+### Windows
 
 ```
 git clone https://github.com/y2kvirus/lightroom-local-mcp
@@ -25,9 +54,7 @@ py -3 -m venv .venv
 .venv\Scripts\pip install .
 ```
 
-Then add it to your MCP client.
-
-**Claude Desktop:** add this to `%APPDATA%\Claude\claude_desktop_config.json`, then restart Claude Desktop.
+**Claude Desktop:** add this to `%APPDATA%\Claude\claude_desktop_config.json`, then restart Claude.
 
 ```json
 {
@@ -63,11 +90,11 @@ claude mcp add --scope user lightroom -- "C:\path\to\lightroom-local-mcp\.venv\S
 Optional environment variables:
 
 - `LRMCP_EXPORT_DIR`: your export folder. Turns on "exported or not" filters and `match_export`.
-- `LRMCP_DATA_DIR`: Lightroom's data folder, if it isn't in the usual place.
+- `LRMCP_DATA_DIR`: Lightroom's library folder, if you moved it from the usual place.
 
 ## Uninstall
 
-Remove it from your MCP client, then delete the folder and `%LOCALAPPDATA%\lightroom-local-mcp`.
+Remove it from your MCP client, then delete the folder you cloned and the server's copies: `~/Library/Application Support/lightroom-local-mcp` on a Mac, `%LOCALAPPDATA%\lightroom-local-mcp` on Windows.
 
 ## License
 

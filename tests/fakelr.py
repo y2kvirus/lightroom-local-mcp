@@ -80,13 +80,22 @@ def image(name, taken, *, flag=None, stars=None, from_defaults=True, user_update
 
 
 class FakeLightroom:
-    """Builds Data\\<catalog id>\\ with a WAL-mode catalog, previews.db, settings and preview files."""
+    """Builds a library folder with a WAL-mode catalog, previews.db, settings and preview files, laid out as on
+    Windows (Data\\<catalog id>\\) or on a Mac (Lightroom Library.lrlibrary/<catalog id>/, beside the profiles and
+    user folders a Mac library also has)."""
 
-    def __init__(self, root: Path):
-        self.data = root / "Data"
+    def __init__(self, root: Path, style: str = "windows"):
+        self.style = style
+        self.data = root / ("Lightroom Library.lrlibrary" if style == "mac" else "Data")
         self.dir = self.data / CAT_ID
         (self.dir / "settings").mkdir(parents=True)
         (self.dir / "previews").mkdir()
+        if style == "mac":
+            # Other databases a Mac library keeps beside the catalog folder; none is the catalog.
+            (self.data / "profiles").mkdir()
+            (self.data / "profiles" / ("f" * 32 + ".mcat")).write_bytes(b"not the catalog")
+            (self.data / "user").mkdir()
+            (self.data / "user" / "FileManagementSettings.lrpref").write_bytes(b"not read")
         self.catalog = self.dir / "Managed Catalog.mcat"
         self.previews_db = self.dir / "previews.db"
         self._seq = 0
@@ -181,14 +190,20 @@ class FakeLightroom:
             CREATE TABLE schemaVersion(currentVersion, backwardCompatibleToVersion);
             INSERT INTO schemaVersion VALUES ('1.04', '1.04');
         """)
-        win = "C:\\Users\\someone\\AppData\\Local\\Adobe\\Lightroom CC\\Data\\" + CAT_ID + "\\previews\\"
+        # previews.db records full paths from the computer that wrote it, never this test's folder.
+        if self.style == "mac":
+            base, sep = "/Users/someone/Pictures/Lightroom Library.lrlibrary/" + CAT_ID + "/previews/", "/"
+            outside = "/Users/someone/previews/../../secret.jpg"
+        else:
+            base, sep = "C:\\Users\\someone\\AppData\\Local\\Adobe\\Lightroom CC\\Data\\" + CAT_ID + "\\previews\\", "\\"
+            outside = "C:\\Windows\\previews\\..\\..\\secret.jpg"
 
         def put(key, side, name, w, h):
             sub = self.dir / "previews" / name[:2]
             sub.mkdir(exist_ok=True)
             (sub / name).write_bytes(jpeg(w, h))
             conn.execute("INSERT INTO RenditionPath VALUES (?,?,?)", (float(self.ids[key]), float(side),
-                                                                      win + name[:2] + "\\" + name))
+                                                                      base + name[:2] + sep + name))
         put("pick5", 320, "aa320", 320, 214)
         put("pick5", 640, "aa640", 640, 427)
         put("pick5", 2048, "aa2048", 2048, 1367)
@@ -196,7 +211,7 @@ class FakeLightroom:
         put("pick", 2048, "bb2048", 1367, 2048)        # no 640: falls back to 2048 scaled down
         put("reject", 320, "cc320", 320, 214)          # only 320
         conn.execute("INSERT INTO RenditionPath VALUES (?,?,?)",
-                     (float(self.ids["zero"]), 640.0, "C:\\Windows\\previews\\..\\..\\secret.jpg"))
+                     (float(self.ids["zero"]), 640.0, outside))
         conn.commit()
         conn.close()
 

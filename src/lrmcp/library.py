@@ -8,6 +8,7 @@ ids or device names.
 from __future__ import annotations
 
 import os
+import sys
 import threading
 import time
 from datetime import datetime, timezone
@@ -16,7 +17,7 @@ from pathlib import Path
 from . import develop, images
 from .catalog import (CATALOG_VERSION, PREVIEWS_VERSION, Catalog, Photo, UnknownRule, describe_rule,
                       schema_version, smart_members)
-from .exports import ExportIndex, export_state, name_keys, same_time, stem_key
+from .exports import ExportIndex, export_state, fold, name_keys, same_time, stem_key
 from .snapshot import CATALOG_NAME, PREVIEWS_NAME, SnapshotError, SnapshotStore, Source, open_frozen
 
 MAX_ROWS = 50
@@ -24,22 +25,42 @@ MAX_SHOW = 6
 SORTS = ("score", "date", "recent")
 
 
-def default_data_root() -> Path:
+def _local_appdata() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
+
+
+def default_data_root(platform: str | None = None) -> Path:
+    """The folder that holds Lightroom's <catalog id> folder.
+
+    Windows: %LOCALAPPDATA%\\Adobe\\Lightroom CC\\Data. Mac: ~/Pictures/Lightroom Library.lrlibrary (a package).
+    Both hold the same <catalog id> folder. If someone moved the library (Lightroom's Local Storage setting),
+    LRMCP_DATA_DIR points to it.
+    """
     if os.environ.get("LRMCP_DATA_DIR"):
         return Path(os.environ["LRMCP_DATA_DIR"])
-    return Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "Adobe" / "Lightroom CC" / "Data"
+    platform = platform or sys.platform
+    if platform == "darwin":
+        return Path.home() / "Pictures" / "Lightroom Library.lrlibrary"
+    return _local_appdata() / "Adobe" / "Lightroom CC" / "Data"
 
 
-def default_home() -> Path:
+def default_home(platform: str | None = None) -> Path:
+    """The server's own folder for its copies."""
     if os.environ.get("LRMCP_HOME"):
         return Path(os.environ["LRMCP_HOME"])
-    return Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "lightroom-local-mcp"
+    platform = platform or sys.platform
+    if platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "lightroom-local-mcp"
+    if platform == "win32":
+        return _local_appdata() / "lightroom-local-mcp"
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "lightroom-local-mcp"
 
 
 def find_catalog_dir(data_root: Path) -> Path:
     """The one folder under Lightroom's Data that holds the catalog. Stops if there are none or several."""
     if not data_root.is_dir():
-        raise SnapshotError("Lightroom's data folder isn't on this computer.")
+        raise SnapshotError("Lightroom's library folder isn't on this computer. If you moved it, set LRMCP_DATA_DIR "
+                            "to its new location.")
     found = [d for d in data_root.iterdir() if d.is_dir() and (d / CATALOG_NAME).is_file()]
     if not found:
         raise SnapshotError("No Lightroom catalog was found. Open Lightroom once so it can make one.")
@@ -137,8 +158,8 @@ class Library:
         return out
 
     def _local_preview(self, recorded: str) -> Path | None:
-        """previews.db records full Windows paths. Rebuild them under this catalog's previews folder and refuse
-        anything that would point elsewhere."""
+        """previews.db records full paths (C:\\...\\previews\\ab\\name on Windows, /Users/.../previews/ab/name on a
+        Mac). Rebuild them under this catalog's previews folder and refuse anything that would point elsewhere."""
         parts = recorded.replace("\\", "/").split("/")
         if "previews" not in parts:
             return None
@@ -399,7 +420,7 @@ class Library:
         found_in_export = False
         if files is not None:
             for f in files:
-                if f.name.lower() == file_name.lower() and (not folder or f.folder.lower() == folder.lower()):
+                if fold(f.name) == fold(file_name) and (not folder or fold(f.folder) == fold(folder)):
                     taken, found_in_export = f.taken, True
                     break
         keys = name_keys(file_name)
