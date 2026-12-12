@@ -42,7 +42,7 @@ python -m venv .venv
 .venv/bin/pytest -q
 ```
 
-CI runs on Windows, macOS and Linux. Every test runs against a fake library in the Windows layout and again in the Mac layout (`tests/fakelr.py`).
+CI runs on Windows, macOS (Apple silicon and Intel) and Linux. GitHub plans to retire its last Intel Mac runner (`macos-15-intel`) in fall 2027. Every test runs against a fake library in the Windows layout and again in the Mac layout (`tests/fakelr.py`).
 
 ## Mac status
 
