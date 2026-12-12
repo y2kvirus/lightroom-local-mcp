@@ -1,4 +1,4 @@
-# Runs the tests on Windows (where Lightroom runs) and Linux for every push and pull request.
+# Runs the tests on Windows and macOS, Apple silicon and Intel (where Lightroom runs), and Linux for every push and pull request.
 # Tests use a small made-up library; nothing here reads a real catalog.
 name: tests
 
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, ubuntu-24.04]
+        os: [windows-2025, macos-15, macos-15-intel, ubuntu-24.04]
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:

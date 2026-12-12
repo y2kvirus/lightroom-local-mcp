@@ -94,7 +94,8 @@ def copy_consistent(db: Path, dest_dir: Path, copy_name: str, *, tries: int = CO
             except FileNotFoundError:
                 pass    # the -wal went away mid-copy (Lightroom closed): the check below sees the change
             except PermissionError as e:
-                raise SnapshotError(f"Windows didn't allow copying {db.name} ({e.strerror}).") from e
+                raise SnapshotError(f"This computer didn't allow reading {db.name} ({e.strerror}). On a Mac, allow "
+                                    "your MCP client in System Settings > Privacy & Security.") from e
             after = sigs(db)
             if after[""] == before[""] and after["-journal"] is None:
                 return before
@@ -232,7 +233,7 @@ class SnapshotStore:
         self.prune()
 
     def prune(self) -> None:
-        """Remove older snapshot folders and failed partial ones. A folder still open on Windows is left for later."""
+        """Remove older snapshot folders and failed partial ones. A folder Windows still holds open is left for later."""
         if not self.root.exists():
             return
         snaps = sorted((d for d in self.root.iterdir() if d.is_dir() and d.name.startswith("snap-")),

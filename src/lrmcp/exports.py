@@ -15,6 +15,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -26,8 +27,17 @@ LIST_SECONDS = 300                                   # how long a listing of the
 
 
 def stem_key(filename: str) -> str:
-    """The name a Lightroom photo and its exports share: lowercased stem, -2 and -3 endings left off."""
-    return SUFFIX_RE.sub("", Path(filename).stem.lower())
+    """The name a Lightroom photo and its exports share: lowercased stem, -2 and -3 endings left off.
+
+    Normalized to NFC, because a Mac can list an accented filename decomposed (NFD) while the catalog has it
+    composed: "Café" must match "Café" either way.
+    """
+    return SUFFIX_RE.sub("", fold(Path(filename).stem))
+
+
+def fold(name: str) -> str:
+    """A filename or folder name for comparing: NFC, lowercased."""
+    return unicodedata.normalize("NFC", name).lower()
 
 
 def name_keys(filename: str) -> set[str]:

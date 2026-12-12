@@ -8,9 +8,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 from fakelr import FakeLightroom  # noqa: E402
 
 
-@pytest.fixture
-def lr(tmp_path):
-    return FakeLightroom(tmp_path / "lightroom")
+@pytest.fixture(params=["windows", "mac"])
+def lr(request, tmp_path):
+    """Every test runs against both layouts: Windows' Data folder and a Mac's Lightroom Library.lrlibrary."""
+    return FakeLightroom(tmp_path / "lightroom", request.param)
 
 
 @pytest.fixture
