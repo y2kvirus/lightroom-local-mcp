@@ -65,7 +65,7 @@ If your Mac asks whether the app can access your Pictures folder, allow it: that
    }
    ```
 
-   On Windows, double each backslash: `"C:\\Users\\you\\lightroom-local-mcp\\.venv\\Scripts\\lightroom-local-mcp.exe"`.
+   On Windows, double each backslash: `"C:\\Users\\you\\lightroom-local-mcp\\.venv\\Scripts\\lightroom-local-mcp.exe"`. If the file already has an `mcpServers` section, add only the `"lightroom"` part to it.
 3. Quit and reopen Claude.
 
 ### Claude Code
