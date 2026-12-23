@@ -1,10 +1,10 @@
 # lightroom-local-mcp
 
-Lets Claude, or any MCP client, browse the Lightroom library on your Mac or Windows PC. Read only.
+Lets Claude, ChatGPT, Codex or any other MCP client browse the Lightroom library on your Mac or Windows PC. Read only.
 
 - Works with Lightroom (the cloud-based app), not Lightroom Classic
 - Runs on Macs with Apple silicon or Intel, and on Windows
-- No Adobe account, API key or internet needed
+- No Adobe account or API key needed
 - Never changes your photos, flags, ratings or albums
 
 Not affiliated with Adobe.
@@ -19,9 +19,9 @@ Not affiliated with Adobe.
 
 Needs Lightroom and Python 3.11 or later. On a Mac, get Python from [python.org](https://www.python.org/downloads/) or Homebrew; the `python3` that comes with macOS is too old.
 
-The examples assume you clone it into your home folder. If you put it somewhere else, use that path instead.
+Run these in your home folder. If you clone it somewhere else, use that path in the steps that follow.
 
-### Mac
+Mac:
 
 ```
 git clone https://github.com/y2kvirus/lightroom-local-mcp
@@ -30,27 +30,7 @@ python3 -m venv .venv
 .venv/bin/pip install .
 ```
 
-**Claude Desktop:** choose Claude > Settings, click Developer, then click Edit Config. Add this to the file, replacing `you` with your user name, then quit and reopen Claude.
-
-```json
-{
-  "mcpServers": {
-    "lightroom": {
-      "command": "/Users/you/lightroom-local-mcp/.venv/bin/lightroom-local-mcp"
-    }
-  }
-}
-```
-
-**Claude Code:**
-
-```
-claude mcp add --scope user lightroom -- ~/lightroom-local-mcp/.venv/bin/lightroom-local-mcp
-```
-
-If macOS asks whether Claude can access your Pictures folder, allow it: that's where Lightroom keeps its library.
-
-### Windows
+Windows:
 
 ```
 git clone https://github.com/y2kvirus/lightroom-local-mcp
@@ -59,22 +39,78 @@ py -3 -m venv .venv
 .venv\Scripts\pip install .
 ```
 
-**Claude Desktop:** open Claude's settings, click Developer, then click Edit Config. Add this to the file, replacing `you` with your user name, then quit and reopen Claude.
+The server is now at this path, with your user name in place of `you`:
 
-```json
-{
-  "mcpServers": {
-    "lightroom": {
-      "command": "C:\\Users\\you\\lightroom-local-mcp\\.venv\\Scripts\\lightroom-local-mcp.exe"
-    }
-  }
-}
+- Mac: `/Users/you/lightroom-local-mcp/.venv/bin/lightroom-local-mcp`
+- Windows: `C:\Users\you\lightroom-local-mcp\.venv\Scripts\lightroom-local-mcp.exe`
+
+## Connect your app
+
+Follow the steps for the app you use, then ask it to "check my Lightroom library status."
+
+If your Mac asks whether the app can access your Pictures folder, allow it: that's where Lightroom keeps its library.
+
+### Claude Desktop
+
+1. Open Claude's settings, click Developer, then click Edit Config.
+2. Add this to the file, with your path from above:
+
+   ```json
+   {
+     "mcpServers": {
+       "lightroom": {
+         "command": "/Users/you/lightroom-local-mcp/.venv/bin/lightroom-local-mcp"
+       }
+     }
+   }
+   ```
+
+   On Windows, double each backslash: `"C:\\Users\\you\\lightroom-local-mcp\\.venv\\Scripts\\lightroom-local-mcp.exe"`.
+3. Quit and reopen Claude.
+
+### Claude Code
+
+Mac:
+
+```
+claude mcp add --scope user lightroom -- ~/lightroom-local-mcp/.venv/bin/lightroom-local-mcp
 ```
 
-**Claude Code:**
+Windows:
 
 ```
 claude mcp add --scope user lightroom -- "C:\Users\you\lightroom-local-mcp\.venv\Scripts\lightroom-local-mcp.exe"
+```
+
+### ChatGPT desktop app
+
+1. Open ChatGPT's settings, click MCP servers, then click Add server.
+2. Name it `lightroom`, choose STDIO, and enter your path from above as the command.
+3. Save, then click Restart.
+
+ChatGPT on the web can't start a program on your computer. For a way around that, see [AGENTS.md](AGENTS.md#chatgpt-on-the-web).
+
+### Codex
+
+Codex shares its MCP settings with the ChatGPT desktop app, so you only need to add the server once.
+
+Mac:
+
+```
+codex mcp add lightroom -- ~/lightroom-local-mcp/.venv/bin/lightroom-local-mcp
+```
+
+Windows:
+
+```
+codex mcp add lightroom -- "C:\Users\you\lightroom-local-mcp\.venv\Scripts\lightroom-local-mcp.exe"
+```
+
+Or add it to `~/.codex/config.toml` yourself:
+
+```toml
+[mcp_servers.lightroom]
+command = '/Users/you/lightroom-local-mcp/.venv/bin/lightroom-local-mcp'
 ```
 
 ## Tools
@@ -99,9 +135,11 @@ The server finds Lightroom's library where Lightroom keeps it:
 
 It reads a private copy of Lightroom's catalog and never changes anything in the library.
 
+The server itself sends nothing over the internet. The app you connect sends the answers it gets, including any previews, to the company that runs its AI model.
+
 ## Settings
 
-Optional environment variables:
+Optional environment variables, set where you added the server:
 
 - `LRMCP_EXPORT_DIR`: your export folder. Turns on "exported or not" filters and `match_export`.
 - `LRMCP_DATA_DIR`: Lightroom's library folder, if you moved it from the usual place.

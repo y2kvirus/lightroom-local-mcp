@@ -26,6 +26,56 @@
 - Matching uses the filename without Lightroom's `-2` and `-3` endings, plus capture time. Names are compared in Unicode NFC, because a Mac can list accented names decomposed.
 - If the folder is set but can't be reached, `in_export` is `unknown`, never `no`.
 
+## MCP clients
+
+Setup steps are in the README. What each client needs from the server:
+
+- Standard input and output only; nothing but JSON-RPC on standard output.
+- Protocol versions 2024-11-05 through 2025-11-25 are tested in `tests/test_clients.py`.
+- No tool may return `structuredContent` or declare an output schema. When an answer has both, Codex passes only `structuredContent` to the model, by design ([openai/codex#10334](https://github.com/openai/codex/issues/10334)), and the previews in `content` are lost. That's why every tool sets `structured_output=False`; a test checks it.
+- Every tool is marked read only, so a client can run it without asking each time (Codex does).
+
+| Client | Tools | Previews |
+| --- | --- | --- |
+| Codex CLI 0.180.0 | Work | Reach the model as images, at 640 and 2048 px |
+| ChatGPT desktop app | Not tested yet | Not tested yet |
+| ChatGPT on the web, through a tunnel | Not tested | Not tested; [openai/codex#46927](https://github.com/openai/codex/issues/46927) reports that images from MCP tools failed there in September 2026 |
+
+The Codex check used the real command-line tool, the made-up library from `tests/fakelr.py` and a stand-in for OpenAI's API that recorded what Codex sent. No model looked at the pictures.
+
+### Codex settings
+
+The ChatGPT desktop app, the Codex CLI and the Codex IDE extension all read `~/.codex/config.toml` ([OpenAI's MCP docs](https://learn.chatgpt.com/docs/extend/mcp)). A fuller Windows example, with the optional settings:
+
+```toml
+[mcp_servers.lightroom]
+command = 'C:\Users\you\lightroom-local-mcp\.venv\Scripts\lightroom-local-mcp.exe'
+tool_timeout_sec = 120  # default 60; for a very large catalog on a slow disk
+
+[mcp_servers.lightroom.env]
+LRMCP_EXPORT_DIR = 'D:\Photos\Export'
+```
+
+Single quotes keep Windows backslashes as they are. From the command line, put `--env "LRMCP_EXPORT_DIR=..."` after the name and before `--`.
+
+### ChatGPT on the web
+
+Optional, and not tested with this server. ChatGPT on the web can't start a local program, but OpenAI's [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) can connect it to one. It needs an OpenAI Platform organization, a tunnel with Tunnels Read + Use permission (Read + Manage to create one), an API key, and `tunnel-client` running on the computer that has Lightroom. In outline:
+
+1. Create a tunnel in OpenAI's Platform tunnel settings, link it to your ChatGPT workspace, and download `tunnel-client`.
+2. Set `CONTROL_PLANE_API_KEY` to your key. Keep the key out of this repository and out of config files you share.
+3. Set up and start the client:
+
+   ```
+   tunnel-client init --sample sample_mcp_stdio_local --profile lightroom --tunnel-id <your tunnel id> --mcp-command "/Users/you/lightroom-local-mcp/.venv/bin/lightroom-local-mcp"
+   tunnel-client doctor --profile lightroom --explain
+   tunnel-client run --profile lightroom
+   ```
+
+4. In ChatGPT, open Plugins, click the plus button, choose Add custom MCP server, then choose Tunnel and select yours.
+
+While the tunnel runs, people who can use it in that workspace may be able to search the library and see previews. Stop `tunnel-client` to close it. The desktop app needs none of this.
+
 ## Privacy rules
 
 No tool returns face regions, people, face and eye scores, camera serial numbers, Adobe account ids or device names. `test_no_private_data_in_any_answer` checks this; keep it passing.
