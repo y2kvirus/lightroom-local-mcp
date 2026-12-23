@@ -38,10 +38,12 @@ Setup steps are in the README. What each client needs from the server:
 | Client | Tools | Previews |
 | --- | --- | --- |
 | Codex CLI 0.180.0 | Work | Reach the model as images, at 640 and 2048 px |
-| ChatGPT desktop app | Not tested yet | Not tested yet |
+| ChatGPT desktop app on Windows, December 2026 | Work | Shown in the chat's steps, and the model describes them correctly, at 640 px |
 | ChatGPT on the web, through a tunnel | Not tested | Not tested; [openai/codex#46927](https://github.com/openai/codex/issues/46927) reports that images from MCP tools failed there in September 2026 |
 
-The Codex check used the real command-line tool, the made-up library from `tests/fakelr.py` and a stand-in for OpenAI's API that recorded what Codex sent. No model looked at the pictures.
+The Codex check used the real command-line tool, the made-up library from `tests/fakelr.py` and a stand-in for OpenAI's API that recorded what Codex sent. No model looked at the pictures in that check.
+
+The ChatGPT check used a real library, where the server ran the same `show_photo` code. The photo had no larger preview, so 2048 px wasn't seen there. ChatGPT found all eight tools without a restart. OpenAI's docs put the setting at Settings > MCP servers; the app tested has it under Settings > Plugins > MCPs.
 
 ### Codex settings
 

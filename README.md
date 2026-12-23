@@ -84,9 +84,12 @@ claude mcp add --scope user lightroom -- "C:\Users\you\lightroom-local-mcp\.venv
 
 ### ChatGPT desktop app
 
-1. Open ChatGPT's settings, click MCP servers, then click Add server.
-2. Name it `lightroom`, choose STDIO, and enter your path from above as the command.
-3. Save, then click Restart.
+1. Open ChatGPT's settings, click Plugins, then click MCPs.
+2. Choose Add > Add MCP server.
+3. Name it `lightroom`, leave the type as STDIO, and enter your path from above under "Command to launch."
+4. Click Save, then start a new chat.
+
+Pictures appear with the steps ChatGPT took: click "Worked for," then "Show photo."
 
 ChatGPT on the web can't start a program on your computer. For a way around that, see [AGENTS.md](AGENTS.md#chatgpt-on-the-web).
 
